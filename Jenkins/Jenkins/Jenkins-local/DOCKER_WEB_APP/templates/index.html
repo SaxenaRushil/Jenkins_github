@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Iris Flower Prediction</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e1b4b 100%);
+      font-family: 'Nunito', sans-serif;
+      padding: 2rem 1rem;
+      color: #e2e8f0;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 1.8rem;
+    }
+
+    .field {
+      margin-bottom: 1.1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #cbd5f5;
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.8);
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      color: #f1f5f9;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    input:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139,92,246,0.2);
+    }
+
+    .btn-predict {
+      width: 100%;
+      padding: 0.9rem;
+      margin-top: 1.6rem;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #6c63ff 0%, #a855f7 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 18px rgba(108,99,255,0.35);
+    }
+
+    .btn-predict:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-history {
+      display: block;
+      width: 100%;
+      padding: 0.9rem;
+      margin-top: 0.75rem;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #06b6d4 0%, #22d3ee 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+      transition: 0.2s;
+      box-shadow: 0 4px 18px rgba(6,182,212,0.30);
+    }
+
+    .btn-history:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    /* RESULT BOX */
+    .result-box {
+      margin-top: 1.4rem;
+      border-radius: 16px;
+      padding: 1.2rem 1.4rem;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-success {
+      background: rgba(139,92,246,0.12);
+      border: 1px solid rgba(139,92,246,0.35);
+    }
+
+    .result-success .result-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #a78bfa;
+    }
+
+    .result-success .result-species {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .result-success .result-meta {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-top: 0.5rem;
+    }
+
+    .result-error {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.4);
+    }
+
+    .result-error .error-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #f87171;
+    }
+
+    .result-error .error-msg {
+      font-size: 0.95rem;
+      color: #fecaca;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Iris Flower Prediction </h1>
+
+    <form method="POST" action="/predict">
+      <div class="field">
+        <label>Sepal Length</label>
+        <input type="number" name="sepal_length" step="any" required placeholder="e.g. 5.1"/>
+      </div>
+
+      <div class="field">
+        <label>Sepal Width</label>
+        <input type="number" name="sepal_width" step="any" required placeholder="e.g. 3.5"/>
+      </div>
+
+      <div class="field">
+        <label>Petal Length</label>
+        <input type="number" name="petal_length" step="any" required placeholder="e.g. 1.4"/>
+      </div>
+
+      <div class="field">
+        <label>Petal Width</label>
+        <input type="number" name="petal_width" step="any" required placeholder="e.g. 0.2"/>
+      </div>
+
+      <button type="submit" class="btn-predict">Predict Flower</button>
+    </form>
+
+    <a href="/history" class="btn-history">View Prediction History</a>
+
+    {% if result %}
+      {% if result.error %}
+        <div class="result-box result-error">
+          <div class="error-label">Error</div>
+          <div class="error-msg">{{ result.error }}</div>
+        </div>
+      {% else %}
+        <div class="result-box result-success">
+          <div class="result-label">Predicted Species</div>
+          <div class="result-species">{{ result.prediction }}</div>
+          <div class="result-meta">
+            SL {{ result.sepal_length }} ·
+            SW {{ result.sepal_width }} ·
+            PL {{ result.petal_length }} ·
+            PW {{ result.petal_width }}
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+
+  </div>
+</body>
+</html>

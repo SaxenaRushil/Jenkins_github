@@ -1,0 +1,46 @@
+pipeline {
+    agent any
+
+    environment {
+        PROJECT_DIR = '/Users/chitanpatel/Downloads/Jenkins/Jenkins-local'
+    }
+
+    stages {
+
+        stage('Clean Old Containers') {
+            steps {
+                bat 'docker rm -f dbservice || exit 0'
+                bat 'docker rm -f webapp || exit 0'
+            }
+        }
+
+        stage('Deploy Containers') {
+            steps {
+                dir("${PROJECT_DIR}") {
+                    bat 'docker compose down --remove-orphans'
+                    bat 'docker compose build'
+                    bat 'docker compose up -d'
+                }
+            }
+        }
+
+        stage('Check Running Containers') {
+            steps {
+                bat 'docker ps'
+            }
+        }
+
+    }
+
+    post {
+        success {
+            echo 'Deployment successful. Containers are running.'
+        }
+        failure {
+            echo 'Deployment failed.'
+            dir("${PROJECT_DIR}") {
+                bat 'docker compose down --remove-orphans'
+            }
+        }
+    }
+}

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prediction History</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e1b4b 100%);
+      font-family: "Nunito", sans-serif;
+      padding: 2rem 1rem;
+      color: #e2e8f0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .btn-back {
+      padding: 0.6rem 1.2rem;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #6c63ff 0%, #a855f7 100%);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: 0.2s;
+      box-shadow: 0 3px 12px rgba(108, 99, 255, 0.3);
+    }
+
+    .btn-back:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.2rem;
+      color: #fecaca;
+      font-weight: 700;
+      font-size: 0.92rem;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .error-banner span {
+      font-weight: 800;
+      margin-right: 0.4rem;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .empty a {
+      color: #a78bfa;
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .empty a:hover {
+      text-decoration: underline;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: rgba(139, 92, 246, 0.15);
+    }
+
+    th {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #a78bfa;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover {
+      background: rgba(255,255,255,0.05);
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .ts {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .id-col {
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    /* BADGES (match main page colors) */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .badge-setosa {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+
+    .badge-versicolor {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+    }
+
+    .badge-virginica {
+      background: rgba(249, 115, 22, 0.2);
+      color: #fdba74;
+    }
+
+    @media (max-width: 540px) {
+      .hide-sm {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📋 Prediction History</h1>
+      <a href="/" class="btn-back">← Predict Again</a>
+    </div>
+
+    {% if error %}
+      <div class="error-banner"><span>⚠ Error:</span>{{ error }}</div>
+    {% endif %}
+
+    <div class="card">
+      {% if history %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th class="hide-sm">Sepal L</th>
+            <th class="hide-sm">Sepal W</th>
+            <th>Petal L</th>
+            <th>Petal W</th>
+            <th>Prediction</th>
+            <th>Saved At</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for row in history %}
+          <tr>
+            <td class="id-col">{{ row.id }}</td>
+            <td class="hide-sm">{{ row.sepal_length }}</td>
+            <td class="hide-sm">{{ row.sepal_width }}</td>
+            <td>{{ row.petal_length }}</td>
+            <td>{{ row.petal_width }}</td>
+            <td>
+              <span class="badge badge-{{ row.prediction | lower }}">
+                {{ row.prediction }}
+              </span>
+            </td>
+            <td class="ts">{{ row.created_at[:16] | replace("T", " ") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% elif not error %}
+        <div class="empty">No predictions yet. <a href="/">Make one!</a></div>
+      {% else %}
+        <div class="empty">Could not load history. Check the error above.</div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

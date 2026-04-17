@@ -1,0 +1,32 @@
+version: '3'
+
+services:
+
+  webapp:
+    build: ./DOCKER_WEB_APP
+    container_name: webapp
+    ports:
+      - "5000:5000"
+    depends_on:
+      - dbservice
+    environment:
+      - BACKEND_URL=http://dbservice:5001
+    networks:
+      - microservice-network
+
+  dbservice:
+    build: ./DOCKER_DB_APP
+    container_name: dbservice
+    ports:
+      - "5001:5001"
+    volumes:
+      - sqlite_data:/data
+    networks:
+      - microservice-network
+
+volumes:
+  sqlite_data:
+
+networks:
+  microservice-network:
+    driver: bridge
